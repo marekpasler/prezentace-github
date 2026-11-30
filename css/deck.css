@@ -203,3 +203,15 @@ body.hide-cursor { cursor: none; }
 .film::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .film::-webkit-media-controls { display: none !important; }
 .film::-webkit-media-controls-overlay-play-button { display: none !important; }
+
+/* ---------- v5: commit messages, .gitignore, common problems, cheat sheet ---------- */
+.gi-name { font-size: 52px; font-weight: 600; display: flex; align-items: center; gap: 28px; }
+.gi-why { margin-top: 8px; }
+.gi-tag { font: 600 32px/1 var(--sans); color: var(--bg); background: var(--mint); border-radius: 10px; padding: 8px 16px; }
+.tr-card { position: absolute; width: 770px; height: 310px; border: 3px solid var(--line); border-radius: 20px; background: var(--surface); padding: 40px 44px; display: flex; flex-direction: column; gap: 22px; }
+.tr-t { font: 600 48px/1.1 var(--sans); }
+.tr-e { font-size: 34px; color: #ff7b72; white-space: nowrap; }
+.tr-f { font-size: 36px; color: var(--mint); }
+.cheat { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 80px; }
+.cheat dt { font-size: 48px; font-weight: 600; white-space: nowrap; }
+.cheat dd { font-size: 36px; color: var(--muted); margin-top: 6px; }

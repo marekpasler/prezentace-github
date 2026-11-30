@@ -10,7 +10,7 @@ import { AbsoluteFill, Composition, Easing, continueRender, delayRender, interpo
 
 const C = { bg: "#0d1117", line: "#3d444d", ink: "#f0f6fc", muted: "#b7c0ca", mint: "#5effc4" };
 
-// verified facts only; the presenter speaks over each chapter
+// verified facts only
 const CH = [
   { year: "2005", title: "Git", line: "Linus Torvalds, pro jádro Linuxu", src: "git-scm.com" },
   { year: "2008", title: "GitHub", line: "veřejný start, Git v cloudu", src: "github.blog" },

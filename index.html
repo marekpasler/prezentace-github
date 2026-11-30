@@ -55,10 +55,6 @@
         </div>
       </section>
 
-      <!-- expanding brain: how sharing a website evolved -->
-      <section class="slide" data-id="brain" aria-label="Jak se sdílí web">
-        <div class="brain-rows" style="position:absolute;left:220px;top:130px;right:120px"></div>
-      </section>
 
       <!-- 3 · příběh GitHubu (Remotion film) -->
       <section class="slide" data-id="story" data-norail aria-label="Příběh GitHubu">
@@ -92,6 +88,7 @@
           <h2 class="h1 t-mask">Repozitář</h2>
           <p class="body" style="margin-top:32px">složka, která si pamatuje celou historii</p>
         </div>
+        <span class="chip ill" style="position:absolute;right:120px;top:126px">ilustrace</span>
         <div class="tree mono" style="position:absolute;left:960px;top:110px;font-size:40px;line-height:1"></div>
       </section>
 
@@ -99,18 +96,18 @@
       <section class="slide" data-id="commit" aria-label="Commit">
         <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Commit = uložená pozice ve hře</h2>
         <div class="diff" style="position:absolute;left:220px;top:250px;width:1580px">
-          <div class="hdr" style="font-size:36px">index.html&nbsp;&nbsp;&nbsp;@@ -413 +413 @@</div>
+          <div class="hdr" style="font-size:36px">index.html&nbsp;&nbsp;&nbsp;@@ -12 +12 @@</div>
           <div class="rows" style="position:relative;height:180px">
-            <div class="row del" style="position:absolute;left:0;right:0;top:0;font-size:36px"><span class="sign">-</span>Lístky prodáváme osobně ve škole, nebo se domluv s někým z 8.A8.</div>
-            <div class="row add" style="position:absolute;left:0;right:0;top:0;font-size:36px"><span class="sign">+</span>Lístky prodáváme osobně ve škole (p02), nebo napiš na @8a8.gkolin.</div>
+            <div class="row del" style="position:absolute;left:0;right:0;top:0;font-size:36px"><span class="sign">-</span>&lt;p&gt;Projekty: zatím nic.&lt;/p&gt;</div>
+            <div class="row add" style="position:absolute;left:0;right:0;top:0;font-size:36px"><span class="sign">+</span>&lt;p&gt;Projekty: web školní akce, prezentace o GitHubu.&lt;/p&gt;</div>
           </div>
         </div>
         <div class="stamp" style="left:220px;top:560px">
           <span class="hash mono" style="font-size:64px;font-weight:600">0000000</span>
-          <span class="msg mono" style="font-size:52px">prodej listku zahajen</span>
+          <span class="msg mono" style="font-size:52px">Přidány projekty do portfolia</span>
         </div>
         <p class="snap body" style="position:absolute;left:220px;top:790px;width:1500px">Git uloží snímek celého projektu. Diff si jen dopočítá.</p>
-        <p class="src" style="position:absolute;left:220px;top:940px">Skutečný commit 9cc712d z repozitáře marekpasler/plesoktava, 4. 11. 2026</p>
+        <p class="src" style="position:absolute;left:220px;top:940px">Ilustrace: repozitář moje-portfolio</p>
       </section>
 
       <!-- git na každý den: the four places a change travels through -->
@@ -154,29 +151,23 @@
         </div>
       </section>
 
-      <!-- 9 · historie plesového webu -->
+      <!-- historie doopravdy: real git log of the class ball website -->
       <section class="slide" data-id="history" aria-label="Historie webu">
-        <h2 class="h2" style="position:absolute;left:220px;top:110px"><span class="n">42</span> commitů za 30 dní</h2>
+        <h2 class="h2" style="position:absolute;left:220px;top:110px">Doopravdy: <span class="n">42</span> commitů za 30 dní</h2>
         <svg class="tl" viewBox="0 0 1920 1080" style="position:absolute;inset:0"></svg>
         <div class="notes"></div>
-        <p class="src" style="position:absolute;left:220px;top:960px">git log repozitáře marekpasler/plesoktava, 7. 10. – 6. 11. 2026</p>
+        <p class="src" style="position:absolute;left:220px;top:960px">Můj plesový web, git log repozitáře marekpasler/plesoktava, 7. 10. – 6. 11. 2026</p>
       </section>
 
-      <!-- 10 · co uvidí učitel v git logu -->
-      <section class="slide" data-id="teacher" aria-label="Git log">
-        <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Co uvidí učitel, když otevře můj repozitář</h2>
-        <div class="panel logp" style="position:absolute;left:220px;top:240px;width:1580px;height:740px;padding:36px 44px">
-          <div class="term lg" style="font-size:34px;line-height:1.5;white-space:normal"></div>
+      <!-- zpráva commitu: three bad messages, three good ones -->
+      <section class="slide" data-id="msgs" aria-label="Zpráva commitu">
+        <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Zpráva commitu: co se změnilo</h2>
+        <div class="pairs" style="position:absolute;left:220px;top:240px;width:1580px;display:grid;gap:28px">
+          <div class="diff"><div class="row del" style="font-size:44px"><span class="sign">-</span>Update index.html</div><div class="row add" style="font-size:44px"><span class="sign">+</span>Oprava roku v patičce: 2027 → 2026</div></div>
+          <div class="diff"><div class="row del" style="font-size:44px"><span class="sign">-</span>fix</div><div class="row add" style="font-size:44px"><span class="sign">+</span>Oprava nefunkčního odkazu na kontakt</div></div>
+          <div class="diff"><div class="row del" style="font-size:44px"><span class="sign">-</span>asdf</div><div class="row add" style="font-size:44px"><span class="sign">+</span>Přidána fotogalerie</div></div>
         </div>
-        <div class="tag cnt19" style="position:absolute;right:160px;top:860px;font-size:52px;padding:12px 26px">19 ze 42</div>
-        <div class="good" style="position:absolute;left:220px;top:300px;width:1580px">
-          <div class="diff">
-            <div class="hdr">zpráva commitu b63730d</div>
-            <div class="row del" style="font-size:52px"><span class="sign">-</span>Update index.html</div>
-            <div class="row add" style="font-size:52px"><span class="sign">+</span>Oprava roku v patičce: 2027 → 2026</div>
-          </div>
-          <p class="body" style="margin-top:56px">Napiš, co se změnilo. Bude to vidět navždy.</p>
-        </div>
+        <p class="rule body" style="position:absolute;left:220px;top:950px;width:1580px">Krátce a konkrétně. Zprávy jsou veřejné a zůstanou navždy.</p>
       </section>
 
 
@@ -218,7 +209,7 @@
           <div class="pr-top">
             <span class="pr-state"><svg><use href="#i-pr"/></svg><b class="o">Open</b><b class="m" style="display:none">Merged</b></span>
             <div>
-              <div class="pr-title">Nové menu na plesový web</div>
+              <div class="pr-title">Nové menu na web</div>
               <div class="pr-sub mono"><span class="br">nove-menu</span> → <span class="br">main</span></div>
             </div>
           </div>
@@ -235,7 +226,7 @@
         <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Open source: fork a hvězdička</h2>
         <span class="chip ill" style="position:absolute;right:120px;top:126px">ilustrace</span>
         <div class="repo-card rc-a">
-          <div class="rc-name mono"><span class="muted">marekpasler /</span> plesoktava</div>
+          <div class="rc-name mono"><span class="muted">spoluzak /</span> sablona-webu</div>
           <div class="rc-btns">
             <span class="rc-btn star"><svg class="ic"><use href="#i-star"/></svg>Star <b class="cnt">0</b></span>
             <span class="rc-btn"><svg class="ic"><use href="#i-fork"/></svg>Fork <b class="fcnt">0</b></span>
@@ -246,12 +237,36 @@
           <path class="fa2" d="M980 820 C980 960 480 960 480 580" fill="none" stroke="#b7c0ca" stroke-width="6" stroke-linecap="round"/>
         </svg>
         <div class="repo-card rc-b">
-          <div class="rc-name mono"><span class="muted">vas-ucet /</span> plesoktava</div>
-          <div class="rc-sub">forknuto z marekpasler/plesoktava</div>
+          <div class="rc-name mono"><span class="muted">vas-ucet /</span> sablona-webu</div>
+          <div class="rc-sub">forknuto z spoluzak/sablona-webu</div>
         </div>
         <p class="fork-pr mono">pull request zpátky</p>
       </section>
 
+
+      <!-- co nikdy necommitovat: .gitignore -->
+      <section class="slide" data-id="ignore" aria-label="Co nikdy necommitovat">
+        <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Co nikdy necommitovat</h2>
+        <div class="gi-rows" style="position:absolute;left:220px;top:270px;width:820px;display:grid;gap:44px">
+          <div class="gi-row"><div class="mono gi-name">.env <span class="gi-tag">ignorováno</span></div><div class="small gi-why">hesla a API klíče</div></div>
+          <div class="gi-row"><div class="mono gi-name">node_modules/ <span class="gi-tag">ignorováno</span></div><div class="small gi-why">knihovny, stáhnou se znovu</div></div>
+          <div class="gi-row"><div class="mono gi-name">Thumbs.db <span class="gi-tag">ignorováno</span></div><div class="small gi-why">smetí ze systému</div></div>
+        </div>
+        <div class="panel gi-panel" style="position:absolute;left:1120px;top:270px;width:680px;padding:36px 44px">
+          <div class="mono muted" style="font-size:36px;margin-bottom:24px">.gitignore</div>
+          <div class="mono" style="font-size:48px;line-height:1.5">.env<br>node_modules/<br>Thumbs.db</div>
+        </div>
+        <p class="gi-warn body" style="position:absolute;left:220px;top:820px;width:1580px">Heslo už je na GitHubu? Smazání nepomůže, zůstane v historii. Hned ho změň.</p>
+      </section>
+
+      <!-- nejčastější zádrhele: real Git messages and the fix -->
+      <section class="slide" data-id="trouble" aria-label="Nejčastější zádrhele">
+        <h2 class="h2 t-mask" style="position:absolute;left:220px;top:110px">Nejčastější zádrhele</h2>
+        <div class="tr-card" style="left:220px;top:250px"><div class="tr-t">Push odmítnut</div><div class="mono tr-e">! [rejected] main -&gt; main</div><div class="mono tr-f">git pull → git push</div></div>
+        <div class="tr-card" style="left:1030px;top:250px"><div class="tr-t">Konflikt</div><div class="mono tr-e">CONFLICT in index.html</div><div class="tr-f">vyber verzi, smaž značky, commit</div></div>
+        <div class="tr-card" style="left:220px;top:600px"><div class="tr-t">Nic se neuložilo</div><div class="mono tr-e">no changes added to commit</div><div class="mono tr-f">git add .</div></div>
+        <div class="tr-card" style="left:1030px;top:600px"><div class="tr-t">Git neví, kdo jsi</div><div class="mono tr-e">Please tell me who you are.</div><div class="mono tr-f">git config --global user.name</div></div>
+      </section>
 
       <!-- ============ AKT 3: GitHub Pages ============ -->
 
@@ -262,10 +277,15 @@
         <div class="win" style="position:absolute;left:880px;top:250px;width:920px;height:563px;border:3px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface)">
           <div style="height:76px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:3px solid var(--line)">
             <i style="width:18px;height:18px;border-radius:50%;background:var(--line)"></i><i style="width:18px;height:18px;border-radius:50%;background:var(--line)"></i><i style="width:18px;height:18px;border-radius:50%;background:var(--line)"></i>
-            <span class="mono" style="margin-left:20px;font-size:36px;color:var(--ink)">https://8a8.gkolin.cz</span>
+            <span class="mono" style="margin-left:20px;font-size:34px;color:var(--ink)">vas-ucet.github.io/moje-portfolio</span>
           </div>
-          <!-- 1200×630 preview: the box keeps its 1.905 ratio so nothing is cropped -->
-          <img class="site" src="assets/plesoktava-og.jpg" alt="Náhled plesového webu 8a8.gkolin.cz" style="display:block;width:100%;height:481px;object-fit:contain;background:#000">
+          <div class="site" style="height:481px;padding:56px 60px;background:#f6f8fa;color:#1f2328">
+            <div style="font:700 56px/1.1 var(--sans)">Moje portfolio</div>
+            <div style="font-size:32px;color:#59636e;margin-top:14px">Ahoj, tady jsou moje projekty.</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px">
+              <div style="height:190px;border-radius:16px;background:#dfe5ea"></div><div style="height:190px;border-radius:16px;background:#dfe5ea"></div><div style="height:190px;border-radius:16px;background:#dfe5ea"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -291,7 +311,7 @@
       <!-- 20 · limity -->
       <section class="slide" data-id="limits" aria-label="Na co Pages je a na co ne">
         <div style="position:absolute;left:220px;top:170px;display:grid;grid-template-columns:720px 720px;gap:120px">
-          <div class="yes"><h2 class="h1 mint">Ano</h2><ul class="h2" style="list-style:none;margin-top:44px;display:grid;gap:26px;font-weight:400"><li>plesový web</li><li>portfolio</li><li>dokumentace</li><li>tahle prezentace</li></ul></div>
+          <div class="yes"><h2 class="h1 mint">Ano</h2><ul class="h2" style="list-style:none;margin-top:44px;display:grid;gap:26px;font-weight:400"><li>web školní akce</li><li>portfolio</li><li>dokumentace</li><li>tahle prezentace</li></ul></div>
           <div class="no"><h2 class="h1">Ne</h2><ul class="h2 muted" style="list-style:none;margin-top:44px;display:grid;gap:26px;font-weight:400"><li>databáze</li><li>přihlašování</li><li>PHP</li></ul></div>
         </div>
         <p class="body lim" style="position:absolute;left:220px;top:800px">Web max. 1 GB, přenos 100 GB za měsíc (měkký limit).</p>
@@ -321,13 +341,19 @@
           <div class="tickets" style="position:absolute;left:220px;top:300px;display:grid;grid-template-columns:repeat(3,500px);gap:40px"></div>
           <p class="src" style="position:absolute;left:220px;top:880px">Stav 11/2026, nabídky se mění. Zdroj: education.github.com/pack</p>
         </div>
-        <div class="stmt" style="position:absolute;left:220px;top:150px;width:1500px">
-          <p class="h2">Tahle prezentace je taky web na GitHub Pages.</p>
-          <dl class="take">
-            <div><dt class="mono mint">commit</dt><dd>snímek celého projektu</dd></div>
-            <div><dt class="mono mint">větev</dt><dd>ukazatel na commit</dd></div>
-            <div><dt class="mono mint">push + Pages</dt><dd>web zdarma</dd></div>
+        <div class="stmt" style="position:absolute;left:220px;top:110px;width:1580px">
+          <p class="h2">Tahák</p>
+          <dl class="cheat">
+            <div><dt class="mono mint">git clone &lt;adresa&gt;</dt><dd>stáhne projekt poprvé</dd></div>
+            <div><dt class="mono mint">git status</dt><dd>co se změnilo, kde jsem</dd></div>
+            <div><dt class="mono mint">git add .</dt><dd>připraví změny</dd></div>
+            <div><dt class="mono mint">git commit -m "…"</dt><dd>uloží snímek</dd></div>
+            <div><dt class="mono mint">git push</dt><dd>pošle na GitHub</dd></div>
+            <div><dt class="mono mint">git pull</dt><dd>stáhne novinky</dd></div>
+            <div><dt class="mono mint">git switch -c menu</dt><dd>nová větev</dd></div>
+            <div><dt class="mono mint">git merge menu</dt><dd>spojí větev</dd></div>
           </dl>
+          <p class="mono" style="font-size:36px;margin-top:44px"><span class="muted">Web:</span> Settings → Pages → Deploy from a branch → main</p>
         </div>
       </section>
     </div>

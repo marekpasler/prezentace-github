@@ -79,22 +79,8 @@ window.SLIDES = {
     return { tl };
   },
 
-  /* 5 — expanding brain: each row a step up in how you share a website */
-  brain(el) {
-    const tl = T(), rows = $(el, '.brain-rows');
-    const STAGES = [['poslat web mailem jako .zip', '#6e7681'], ['Google Disk', '#1e9e74'], ['GitHub', '#5effc4'], ['GitHub Pages', '#d7fff0']];
-    const brain = `<svg viewBox="0 0 200 140" style="width:200px;height:140px;flex:none"><path d="M100 18c-10-10-34-12-46 2-16-2-30 10-30 26-14 6-18 26-6 38-4 18 10 34 28 32 8 12 30 14 42 4 2-2 10-2 12 0 12 10 34 8 42-4 18 2 32-14 28-32 12-12 8-32-6-38 0-16-14-28-30-26-12-14-36-12-46-2z M100 18v112 M56 50c10 4 14 14 10 24 M144 50c-10 4-14 14-10 24 M44 92c12-2 22 4 24 14 M156 92c-12-2-22 4-24 14" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    rows.innerHTML = STAGES.map(([t], i) => `<div class="br-row" style="display:flex;align-items:center;justify-content:space-between;height:200px;border-bottom:2px solid var(--line)"><span class="h2" style="font-weight:600;opacity:${.55 + i * .15}">${t}</span>${brain}</div>`).join('');
-    $$(rows, '.br-row').forEach((r, i) => {
-      gsap.set($(r, 'path'), { stroke: STAGES[i][1] });
-      if (i) tl.step();
-      rise(tl, r);
-    });
-    tl.step();
-    return { tl };
-  },
 
-  /* 6 — real file tree; folders unfold top-down; .git is the memory */
+  /* repository (illustration): folders unfold top-down; .git is the memory */
   repo(el) {
     const tl = T(), box = $(el, '.tree'), LH = 46;
     const lines = [];
@@ -106,29 +92,28 @@ window.SLIDES = {
         if (dir) walk(node[k], depth + 1, prefix + (lastChild ? '    ' : '│   '), path + k + '/');
       });
     };
-    walk(DATA.tree, 0, '', '');
+    walk({ css: { 'style.css': null }, img: { 'foto.jpg': null, 'projekt.png': null }, '.gitignore': null, 'index.html': null, 'README.md': null }, 0, '', '');
     const gitLines = [['├── ', '.git/'], ['│   ├── ', 'HEAD'], ['│   ├── ', 'objects/'], ['│   └── ', 'refs/']];
     const row = (cls, attrs, inner) => `<div class="ln ${cls}" ${attrs} style="height:${LH}px;line-height:${LH}px;overflow:hidden;white-space:pre">${inner}</div>`;
     box.innerHTML =
-      row('root', '', '<b>plesoktava/</b>') +
+      row('root', '', '<b>moje-portfolio/</b>') +
       gitLines.map(([p, n]) => row('git', '', `<span class="muted">${p}</span><span class="mint" style="font-weight:600">${n}</span>${n === '.git/' ? '<span class="mint" style="font-family:var(--sans)">   ← tady je ta paměť</span>' : ''}`)).join('') +
       lines.map(l => row('', `data-path="${l.path}" data-depth="${l.depth}"`, `<span class="muted">${l.text}</span><span style="color:${l.dir ? 'var(--mint)' : 'var(--ink)'}">${esc(l.name)}</span>`)).join('');
     const sel = f => $$(box, '.ln[data-path]').filter(n => f(n.dataset.path, +n.dataset.depth));
-    const top = sel((p, d) => d === 0), assets = sel(p => /^assets\/[^/]+$/.test(p)), img = sel(p => /^assets\/img\/./.test(p));
+    const top = sel((p, d) => d === 0), inner = sel((p, d) => d > 0);
     tl.set([...$$(box, '.ln.git'), ...sel((p, d) => d > 0)], { height: 0, autoAlpha: 0 });
     title(tl, $(el, '.t-mask'));
-    rise(tl, $(el, '.body'), '<.2');
+    rise(tl, [$(el, '.body'), $(el, '.chip')], '<.2');
     tl.from([$(box, '.root'), ...top], { autoAlpha: 0, duration: M, stagger: { amount: .25 } }, '<');
     tl.step();
     // the tree grows downward: height is the mechanism here (children push siblings down)
     const unfold = group => tl.to(group, { height: LH, autoAlpha: 1, duration: M, stagger: { amount: .24 } });
-    unfold(assets); tl.step();
-    unfold(img); tl.step();
+    unfold(inner); tl.step();
     unfold($$(box, '.ln.git')); tl.step();
     return { tl };
   },
 
-  /* 7 — real one-line diff of commit 9cc712d */
+  /* commit (illustration): a one-line diff, then the snapshot gets its hash */
   commit(el) {
     const tl = T();
     const del = $(el, '.row.del'), add = $(el, '.row.add'), stamp = $(el, '.stamp'), hash = $(el, '.hash'), snap = $(el, '.snap');
@@ -141,7 +126,7 @@ window.SLIDES = {
     tl.to(add, { y: 0, autoAlpha: 1, duration: M });
     tl.step();
     tl.fromTo(stamp, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: M });
-    tl.to(hash, { scrambleText: { text: '9cc712d', chars: '0123456789abcdef', revealDelay: .25, speed: .6 }, duration: .9, ease: 'none' }, '<');
+    tl.to(hash, { scrambleText: { text: '3f9a2c1', chars: '0123456789abcdef', revealDelay: .25, speed: .6 }, duration: .9, ease: 'none' }, '<');
     tl.step();
     // diff view: both lines, old above new — the diff is computed from two snapshots
     tl.to(add, { y: 90, duration: M, ease: MOVE });
@@ -186,7 +171,7 @@ window.SLIDES = {
     return { tl };
   },
 
-  /* 9 — git log on a real time axis; three real stories */
+  /* the one real example: the ball website's git log on a time axis */
   history(el) {
     const tl = T(), s = $(el, '.tl'), notes = $(el, '.notes');
     const ts = C.map(c => +new Date(c.date)), t0 = ts[0], t1 = ts[ts.length - 1], xs = [];
@@ -226,34 +211,43 @@ window.SLIDES = {
     return { tl };
   },
 
-  /* 10 — what the teacher sees in my git log (real commits, 14. 10. evening) */
-  teacher(el) {
-    const tl = T(), box = $(el, '.lg'), tag = $(el, '.cnt19');
-    const pick = C.slice(15, 25);
-    const d = c => `${+c.date.slice(8, 10)}.${+c.date.slice(5, 7)}. ${c.date.slice(11, 16)}`;
-    box.innerHTML = `<div class="hd"><span class="prompt">$ </span>git log --reverse --since="2026-10-14 21:05" --until="2026-10-15"</div>` +
-      pick.map(c => `<div class="lgl" style="white-space:pre"><span style="color:var(--amber)">${c.short}</span>  <span class="muted">${d(c)}</span>  ${esc(c.message)}</div>`).join('') +
-      `<div class="q1" style="margin-top:22px"><span class="prompt">$ </span>git log --oneline --grep="Update index.html" | wc -l</div><div class="q2 mint" style="font-weight:600">${C.filter(c => c.message === 'Update index.html').length}</div>`;
-    const ls = $$(box, '.lgl'), night = ls[ls.length - 1];
-    tl.set([$(box, '.q1'), $(box, '.q2'), tag, $(el, '.good')], { autoAlpha: 0 });
+  /* commit messages: the bad ones first, then the same changes said properly */
+  msgs(el) {
+    const tl = T(), adds = $$(el, '.row.add'), rule = $(el, '.rule');
+    tl.set([...adds, rule], { autoAlpha: 0 });
     title(tl, $(el, '.t-mask'));
-    rise(tl, $(el, '.logp'), '<.15');
-    tl.from(ls, { autoAlpha: 0, duration: Q, stagger: { amount: .5 } });
+    rise(tl, $$(el, '.diff'), '<.15');
     tl.step();
-    tl.to(night, { backgroundColor: 'rgba(94,255,196,.16)', duration: Q });
-    tl.to(ls.slice(0, -1), { opacity: .45, duration: Q }, '<');
+    tl.to(adds, { autoAlpha: 1, duration: M, stagger: .25 }).from(adds, { y: -RISE, duration: M, stagger: .25 }, '<');
     tl.step();
-    tl.to(ls.slice(-1), { opacity: .45, backgroundColor: 'rgba(94,255,196,0)', duration: Q });
-    tl.to($(box, '.q1'), { autoAlpha: 1, duration: Q }, '<');
-    tl.to($(box, '.q2'), { autoAlpha: 1, duration: Q }, '+=.3');
-    tl.to(tag, { autoAlpha: 1, duration: Q }, '<').from(tag, { y: RISE, duration: M }, '<');
+    tl.to(rule, { autoAlpha: 1, duration: Q }).from(rule, { y: RISE, duration: M }, '<');
     tl.step();
-    // the lesson: the same commit, with a message that says what changed
-    const good = $(el, '.good');
-    tl.to([$(el, '.logp'), tag], { autoAlpha: 0, duration: Q, ease: OUT });
-    tl.fromTo(good, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: M });
-    tl.from($$(good, '.row.add, p'), { autoAlpha: 0, y: RISE, duration: M, stagger: .3 }, '-=.2');
+    return { tl };
+  },
+
+  /* .gitignore: the files that must never reach GitHub */
+  ignore(el) {
+    const tl = T(), rows = $$(el, '.gi-row'), panel = $(el, '.gi-panel'), tags = $$(el, '.gi-tag'), warn = $(el, '.gi-warn');
+    tl.set([panel, warn, ...tags], { autoAlpha: 0 });
+    title(tl, $(el, '.t-mask'));
+    rise(tl, rows, '<.15');
     tl.step();
+    tl.to(panel, { autoAlpha: 1, duration: Q }).from(panel, { y: RISE, duration: M }, '<');
+    tl.to(tags, { autoAlpha: 1, duration: Q, stagger: .15 }, '-=.2');
+    tl.to($$(el, '.gi-why'), { opacity: .5, duration: Q }, '<');
+    tl.step();
+    tl.to(warn, { autoAlpha: 1, duration: Q }).from(warn, { y: RISE, duration: M }, '<');
+    tl.step();
+    return { tl };
+  },
+
+  /* common problems: the message Git prints, and the fix — one card per click */
+  trouble(el) {
+    const tl = T(), cards = $$(el, '.tr-card');
+    tl.set(cards, { autoAlpha: 0 });
+    title(tl, $(el, '.t-mask'));
+    tl.step();
+    cards.forEach(c => { tl.to(c, { autoAlpha: 1, duration: Q }).from(c, { y: RISE, duration: M }, '<'); tl.step(); });
     return { tl };
   },
 
@@ -334,7 +328,7 @@ window.SLIDES = {
   /* 16 — files leave the repo and become the website */
   pages(el) {
     const tl = T(), box = $(el, '.chips'), win = $(el, '.win'), site = $(el, '.site');
-    const FILES = ['index.html', 'CNAME', 'event.ics', 'og-image.jpg', 'assets/'];
+    const FILES = ['index.html', 'style.css', 'foto.jpg', 'README.md', 'img/'];
     box.innerHTML = FILES.map((f, i) => `<div class="file" style="left:220px;top:${260 + i * 124}px;font-size:42px;padding:16px 28px"><svg><use href="#i-${f.endsWith('/') ? 'dir' : 'file'}"/></svg>${f}</div>`).join('');
     const chips = [...box.children];
     tl.set(site, { clipPath: 'inset(0 0 100% 0)' });
@@ -356,7 +350,7 @@ window.SLIDES = {
   /* 17 — GitHub Actions statuses as a left-to-right flow: queued → in progress → success */
   pipeline(el) {
     const tl = T(), box = $(el, '.flow');
-    const NODES = [['git push', 'na větev main'], ['GitHub Actions', 'upload-pages-artifact<br>deploy-pages'], ['web je živě', '8a8.gkolin.cz']];
+    const NODES = [['git push', 'na větev main'], ['GitHub Actions', 'upload-pages-artifact<br>deploy-pages'], ['web je živě', 'vas-ucet.github.io']];
     const icon = `<svg class="status" viewBox="0 0 72 72">
       <circle class="q" cx="36" cy="36" r="26" fill="none" stroke="#7d8590" stroke-width="7"/>
       <g class="p"><circle cx="36" cy="36" r="26" fill="none" stroke="rgba(210,153,34,.3)" stroke-width="7"/><g class="spin"><circle cx="36" cy="36" r="26" fill="none" stroke="#d29922" stroke-width="7" stroke-dasharray="44 120" stroke-linecap="round"/></g></g>
@@ -434,7 +428,7 @@ window.SLIDES = {
     const browser = document.getElementById('browser'), chrome = document.getElementById('chrome'), vp = document.getElementById('viewport'), out = document.getElementById('outside');
     out.innerHTML = `<div style="position:absolute;left:1240px;top:230px;width:520px">
       <div style="background:#fff;border-radius:20px;padding:24px;width:460px;height:460px">${window.QR_SVG ? window.QR_SVG.replace(/width="424" height="424"/, 'width="412" height="412"') : ''}</div>
-      <p class="h2" style="margin-top:40px">Naskenujte si ji.</p>
+      <p class="h2" style="margin-top:40px">I tahle prezentace je web na Pages.</p>
       <p class="mono muted" style="font-size:40px;margin-top:14px;line-height:1.35">marekpasler.github.io/<br>prezentace-github</p></div>`;
     tl.set([out, chrome, stmt], { autoAlpha: 0 });
     title(tl, $(el, '.pack .t-mask'));
@@ -442,7 +436,7 @@ window.SLIDES = {
     tl.step();
     tl.to(pack, { autoAlpha: 0, y: -RISE, duration: Q, ease: OUT });
     tl.to(stmt, { autoAlpha: 1, duration: Q }).from($(stmt, 'p'), { y: RISE, duration: M }, '<');
-    tl.from($$(stmt, '.take > div'), { autoAlpha: 0, y: RISE, duration: M, stagger: .15 }, '-=.3');
+    tl.from($$(stmt, '.cheat > div, .cheat ~ p'), { autoAlpha: 0, y: RISE, duration: M, stagger: .08 }, '-=.3');
     tl.step();
     tl.to(browser, { scale: .56, x: -320, y: 30, duration: L, ease: MOVE });
     tl.to(chrome, { autoAlpha: 1, duration: M }, '<.3');
