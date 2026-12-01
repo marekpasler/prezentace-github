@@ -426,10 +426,10 @@ window.SLIDES = {
       <div style="width:56px;border-right:4px dashed var(--muted)"></div>
       <div style="padding:52px 36px;display:flex;flex-direction:column;justify-content:space-between"><div class="h2" style="font-size:56px">${a}</div><div class="small" style="font-size:40px">${b}</div></div></div>`).join('');
     const browser = document.getElementById('browser'), chrome = document.getElementById('chrome'), vp = document.getElementById('viewport'), out = document.getElementById('outside');
-    out.innerHTML = `<div style="position:absolute;left:1240px;top:230px;width:520px">
+    out.innerHTML = `<div style="position:absolute;left:1240px;top:200px;width:640px">
       <div style="background:#fff;border-radius:20px;padding:24px;width:460px;height:460px">${window.QR_SVG ? window.QR_SVG.replace(/width="424" height="424"/, 'width="412" height="412"') : ''}</div>
-      <p class="h2" style="margin-top:40px">I tahle prezentace je web na Pages.</p>
-      <p class="mono muted" style="font-size:40px;margin-top:14px;line-height:1.35">marekpasler.github.io/<br>prezentace-github</p></div>`;
+      <p class="h2" style="margin-top:36px;font-size:60px">Celý návod najdete tady.</p>
+      <p class="mono muted" style="font-size:32px;margin-top:14px;line-height:1.35">marekpasler.github.io/<br>prezentace-github/navod.html</p></div>`;
     tl.set([out, chrome, stmt], { autoAlpha: 0 });
     title(tl, $(el, '.pack .t-mask'));
     rise(tl, [...box.children, $(el, '.src')], '<.15');
