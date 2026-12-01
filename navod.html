@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script>try { var t = localStorage.getItem('navod-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git a GitHub od nuly</title>
+<meta name="description" content="Kompletní návod na Git a GitHub v češtině: od instalace po spolupráci, GitHub Pages a Actions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffffff' stroke='%231a7f37' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Plex Sans"; font-weight: 400; src: url(vendor/fonts/plex-sans-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
+@font-face { font-family: "Plex Sans"; font-weight: 400; src: url(vendor/fonts/plex-sans-400.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Plex Sans"; font-weight: 600; src: url(vendor/fonts/plex-sans-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
+@font-face { font-family: "Plex Sans"; font-weight: 600; src: url(vendor/fonts/plex-sans-600.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Plex Sans"; font-weight: 700; src: url(vendor/fonts/plex-sans-700-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
+@font-face { font-family: "Plex Sans"; font-weight: 700; src: url(vendor/fonts/plex-sans-700.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Plex Mono"; font-weight: 400; src: url(vendor/fonts/plex-mono-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2500-257F; }
+@font-face { font-family: "Plex Mono"; font-weight: 400; src: url(vendor/fonts/plex-mono-400.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Plex Mono"; font-weight: 600; src: url(vendor/fonts/plex-mono-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2500-257F; }
+@font-face { font-family: "Plex Mono"; font-weight: 600; src: url(vendor/fonts/plex-mono-600.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+:root {
+  --paper: #ffffff; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --green: #1a7f37; --green-bg: #dafbe1; --red: #cf222e; --red-bg: #ffebe9; --amber: #9a6700;
+  --sans: "Plex Sans", system-ui, sans-serif; --mono: "Plex Mono", ui-monospace, monospace;
+}
+html[data-theme="dark"] { --paper: #0d1117; --ink: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --green: #5effc4; --green-bg: rgba(94,255,196,.12); --red: #ff7b72; --red-bg: rgba(248,81,73,.15); --amber: #d29922; color-scheme: dark; }
+.theme { position: fixed; top: 16px; right: 16px; z-index: 5; font: 600 14px/1 var(--sans); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.theme:hover { border-color: var(--muted); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-text-size-adjust: 100%; }
+body { max-width: 1040px; margin: 0 auto; padding: 56px 28px 120px; }
+a { color: var(--green); text-underline-offset: 3px; }
+code, kbd, .mono { font-family: var(--mono); font-size: .92em; }
+:not(pre) > code { background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 .3em; white-space: nowrap; }
+
+/* page head: a commit graph starts here */
+header.top { display: grid; grid-template-columns: 56px 1fr; gap: 0 20px; margin-bottom: 56px; }
+header.top h1 { grid-column: 2; font: 700 clamp(40px, 7vw, 76px)/1.02 var(--sans); letter-spacing: -.02em; }
+header.top p { grid-column: 2; max-width: 34em; margin-top: 18px; color: var(--muted); font-size: 19px; }
+header.top .init { grid-column: 2; margin-top: 22px; font: 400 15px/1.5 var(--mono); color: var(--muted); }
+
+/* table of contents = git log --oneline */
+nav.log { margin: 0 0 72px 76px; font: 400 16px/1.9 var(--mono); }
+nav.log .cmd { color: var(--muted); }
+nav.log ol { list-style: none; margin-top: 6px; }
+nav.log a { color: var(--ink); text-decoration: none; display: inline-flex; gap: 14px; }
+nav.log a:hover .msg, nav.log a:focus-visible .msg { text-decoration: underline; }
+nav.log .h { color: var(--amber); }
+
+/* chapters hang on one vertical history line */
+main { position: relative; }
+main::before { content: ""; position: absolute; left: 27px; top: 8px; bottom: 0; width: 3px; background: var(--line); }
+section.ch { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; padding-bottom: 72px; }
+section.ch > * { grid-column: 2; }
+section.ch::before { content: ""; position: absolute; left: 18px; top: 12px; width: 21px; height: 21px; border-radius: 50%; background: var(--paper); border: 4px solid var(--green); }
+.ch-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.ch-head .h { font: 600 15px/1 var(--mono); color: var(--amber); }
+.ch-head h2 { font: 700 32px/1.15 var(--sans); letter-spacing: -.01em; }
+.lead { font-size: 19px; color: var(--muted); max-width: 36em; margin: 10px 0 28px; }
+h3 { font: 600 20px/1.3 var(--sans); margin: 36px 0 10px; }
+p { max-width: 40em; margin-bottom: 12px; }
+ul.plain, ol.steps { max-width: 40em; margin: 0 0 12px 1.2em; }
+ol.steps li { margin-bottom: 6px; padding-left: 4px; }
+
+/* commands: command left, meaning right */
+dl.cmds { display: grid; grid-template-columns: minmax(0, 23em) minmax(0, 1fr); border-top: 1px solid var(--line); margin: 6px 0 16px; }
+dl.cmds dt, dl.cmds dd { padding: 9px 0; border-bottom: 1px solid var(--line); }
+dl.cmds dt { font: 600 15px/1.5 var(--mono); color: var(--green); padding-right: 20px; overflow-wrap: anywhere; }
+dl.cmds dd { color: var(--ink); }
+
+/* terminal transcripts are real output */
+pre.term { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 10px 0 18px; font: 400 14px/1.55 var(--mono); overflow-x: auto; white-space: pre; }
+pre.term .p { color: var(--green); font-weight: 600; }
+pre.term .o { color: var(--muted); }
+pre.term .del { color: var(--red); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 10px 0 18px; max-width: 760px; }
+.pair div { padding: 9px 16px; font: 400 15px/1.5 var(--mono); }
+.pair .bad { background: var(--red-bg); color: var(--red); }
+.pair .good { background: var(--green-bg); color: var(--green); }
+.pair .hd { background: var(--soft); color: var(--muted); font-family: var(--sans); font-weight: 600; }
+.note { border-left: 4px solid var(--amber); padding: 4px 0 4px 16px; margin: 14px 0 18px; max-width: 40em; }
+
+figure.dia { margin: 18px 0 26px; max-width: 880px; }
+figure.dia svg { width: 100%; height: auto; display: block; }
+figure.dia figcaption { font-size: 15px; color: var(--muted); margin-top: 8px; }
+.dia .box { fill: var(--soft); stroke: var(--line); stroke-width: 2; }
+.dia .t { fill: var(--ink); font: 600 17px var(--sans); }
+.dia .s { fill: var(--muted); font: 400 14px var(--sans); }
+.dia .c { fill: var(--green); font: 600 15px var(--mono); }
+.dia .ar { stroke: var(--green); stroke-width: 2.5; fill: none; }
+.dia .ar2 { stroke: var(--muted); stroke-width: 2.5; fill: none; }
+.dia .hd { fill: var(--green); }
+.dia .hd2 { fill: var(--muted); }
+
+
+table.tbl { border-collapse: collapse; width: 100%; max-width: 880px; margin: 8px 0 18px; font-size: 15px; }
+table.tbl th, table.tbl td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); }
+table.tbl th { color: var(--muted); font-weight: 600; }
+table.tbl td code { white-space: normal; }
+.err { color: var(--red); font-family: var(--mono); font-size: 14px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; max-width: 880px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 .35em; background: var(--soft); }
+@media (max-width: 720px) { .cols { grid-template-columns: 1fr; } table.tbl { font-size: 14px; } table.tbl td { overflow-wrap: anywhere; } table.tbl td:first-child code { overflow-wrap: normal; word-break: keep-all; } }
+dl.cmds.short { grid-template-columns: minmax(0, 13em) minmax(0, 1fr); }
+footer { margin-left: 76px; color: var(--muted); font-size: 15px; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  body { padding: 32px 18px 80px; }
+  header.top, section.ch { grid-template-columns: 22px minmax(0, 1fr); gap: 0 14px; }
+  main::before { left: 9px; }
+  section.ch::before { left: 1px; width: 19px; height: 19px; }
+  nav.log { margin-left: 0; font-size: 14px; }
+  dl.cmds { grid-template-columns: 1fr; }
+  dl.cmds dt { border-bottom: 0; padding-bottom: 0; }
+  .pair div { padding: 8px 10px; font-size: 13px; }
+  figure.dia { overflow-x: auto; }
+  figure.dia svg { min-width: 640px; }
+  footer { margin-left: 0; }
+}
+
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@media print {
+  .theme { display: none; }
+  :root, html[data-theme="dark"] { --paper: #fff; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --green: #1a7f37; --green-bg: #dafbe1; --red: #cf222e; --red-bg: #ffebe9; --amber: #9a6700; }
+  html, html[data-theme="dark"] { font-size: 10.5pt; color-scheme: light; background: #fff; }
+  body { max-width: none; padding: 0; }
+  header.top { margin-bottom: 8mm; }
+  header.top h1 { font-size: 34pt; }
+  nav.log { margin-bottom: 0; font-size: 10pt; break-after: page; }
+  section.ch { padding-bottom: 8mm; }
+  .ch-head h2 { font-size: 20pt; }
+  pre.term { white-space: pre-wrap; overflow: visible; font-size: 9.5pt; }
+  pre.term, figure.dia, .pair, .note { break-inside: avoid; }
+  h3, .ch-head, .lead { break-after: avoid; }
+  tr, dl.cmds dt, dl.cmds dd { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<button class="theme" type="button" id="theme">Světlý režim</button>
+
+<header class="top">
+  <h1>Git a GitHub od nuly</h1>
+  <p>Návod, ke kterému se můžete vracet. Od instalace přes každodenní práci a větve až po spolupráci, vlastní web na GitHub Pages a automatizaci.</p>
+  <p class="init">$ git init navod</p>
+</header>
+
+<nav class="log" aria-label="Obsah">
+  <div class="cmd">$ git log --oneline --reverse</div>
+  <ol>
+    <li><a href="#zaklady"><span class="h">a1c03f2</span><span class="msg">Co je Git a co GitHub</span></a></li>
+    <li><a href="#instalace"><span class="h">b7e4d19</span><span class="msg">Instalace, nastavení a přihlášení</span></a></li>
+    <li><a href="#repo"><span class="h">c2f8a61</span><span class="msg">První repozitář</span></a></li>
+    <li><a href="#den"><span class="h">d90b3e7</span><span class="msg">Každodenní práce</span></a></li>
+    <li><a href="#historie"><span class="h">e45c7a2</span><span class="msg">Historie a návrat zpět</span></a></li>
+    <li><a href="#vetve"><span class="h">f13d8b4</span><span class="msg">Větve, merge a konflikty</span></a></li>
+    <li><a href="#spoluprace"><span class="h">0a6e2c9</span><span class="msg">Spolupráce na GitHubu</span></a></li>
+    <li><a href="#pages"><span class="h">1b5f9d3</span><span class="msg">Vlastní web na GitHub Pages</span></a></li>
+    <li><a href="#actions"><span class="h">2c8a4e6</span><span class="msg">Automatizace, Codespaces a vydání</span></a></li>
+    <li><a href="#bezpecnost"><span class="h">3d1b7f0</span><span class="msg">Bezpečnost</span></a></li>
+    <li><a href="#zadrhele"><span class="h">4e9c2a8</span><span class="msg">Když něco nejde</span></a></li>
+    <li><a href="#tahak"><span class="h">5f2d6b1</span><span class="msg">Tahák a slovníček</span></a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="ch" id="zaklady">
+  <div class="ch-head"><span class="h">a1c03f2</span><h2>Co je Git a co GitHub</h2></div>
+  <p class="lead">Git si pamatuje každou verzi projektu. GitHub je místo na internetu, kde tu historii sdílíte s ostatními.</p>
+
+  <figure class="dia">
+    <svg viewBox="0 0 880 210" role="img" aria-labelledby="d0t">
+      <title id="d0t">Git běží v počítači každého člověka, GitHub drží společnou kopii, push a pull je propojují.</title>
+      <rect class="box" x="0" y="20" width="250" height="170" rx="10"/><text class="t" x="20" y="56">Váš počítač</text><text class="s" x="20" y="82">program Git</text><text class="s" x="20" y="104">celá historie v .git</text><text class="s" x="20" y="126">funguje i offline</text>
+      <rect class="box" x="315" y="20" width="250" height="170" rx="10"/><text class="t" x="335" y="56">GitHub</text><text class="s" x="335" y="82">společná kopie (origin)</text><text class="s" x="335" y="104">pull requesty, issues</text><text class="s" x="335" y="126">Pages, Actions</text>
+      <rect class="box" x="630" y="20" width="250" height="170" rx="10"/><text class="t" x="650" y="56">Počítač spolužáka</text><text class="s" x="650" y="82">program Git</text><text class="s" x="650" y="104">také celá historie</text>
+      <path class="ar" d="M252 80 H303"/><path class="hd" d="M301 73 L313 80 L301 87 Z"/><text class="c" x="282" y="66" text-anchor="middle">push</text>
+      <path class="ar2" d="M313 140 H262"/><path class="hd2" d="M264 133 L252 140 L264 147 Z"/><text class="c" x="282" y="166" text-anchor="middle" style="fill:var(--muted)">pull</text>
+      <path class="ar2" d="M567 80 H618"/><path class="hd2" d="M616 73 L628 80 L616 87 Z"/><text class="c" x="597" y="66" text-anchor="middle" style="fill:var(--muted)">pull</text>
+      <path class="ar" d="M628 140 H577"/><path class="hd" d="M579 133 L567 140 L579 147 Z"/><text class="c" x="597" y="166" text-anchor="middle">push</text>
+    </svg>
+    <figcaption>Git je distribuovaný: každý má u sebe celou historii, GitHub je jen dohodnuté společné místo.</figcaption>
+  </figure>
+
+  <p><strong>Git</strong> je program, který běží ve vašem počítači. Na váš pokyn uloží snímek celého projektu (commit) a pamatuje si, kdo, kdy a proč ho udělal. Můžete se kdykoliv vrátit, zkoušet nápady vedle hlavní verze a spojovat práci více lidí.</p>
+  <p><strong>GitHub</strong> je služba, kam repozitář nahrajete. Přidává to, co Git sám neumí: web s historií, pull requesty a review, issues, GitHub Pages, Actions. Podobné služby jsou GitLab a Bitbucket, Git funguje se všemi.</p>
+  <p>Git napsal Linus Torvalds v dubnu 2005 pro vývoj jádra Linuxu, když komunita přišla o placený nástroj BitKeeper. GitHub vznikl v dubnu 2008 a od roku 2018 patří Microsoftu.</p>
+</section>
+
+<section class="ch" id="instalace">
+  <div class="ch-head"><span class="h">b7e4d19</span><h2>Instalace, nastavení a přihlášení</h2></div>
+  <p class="lead">Jednou na počítači: nainstalovat Git, říct mu, kdo jste, a přihlásit se ke GitHubu.</p>
+
+  <h3>Instalace</h3>
+  <dl class="cmds">
+    <dt>Windows</dt><dd>stáhněte Git z <a href="https://git-scm.com">git-scm.com</a>. Přibude Git Bash (terminál) a správce přihlášení, který si zapamatuje GitHub účet.</dd>
+    <dt>macOS</dt><dd>v Terminálu napište <code>git --version</code>. Pokud Git chybí, macOS sám nabídne instalaci nástrojů pro vývojáře.</dd>
+    <dt>git --version</dt><dd>ověří, že Git funguje, a vypíše verzi</dd>
+  </dl>
+
+  <h3>Kdo jste</h3>
+  <p>Jméno a e-mail se zapisují do každého commitu. Bez nich Git commit odmítne.</p>
+  <dl class="cmds">
+    <dt>git config --global user.name "Jana Nováková"</dt><dd>jméno u commitů</dd>
+    <dt>git config --global user.email "jana@example.cz"</dt><dd>e-mail; použijte ten z GitHub účtu, aby se commity přiřadily k vám</dd>
+    <dt>git config --global init.defaultBranch main</dt><dd>nové repozitáře budou mít hlavní větev <code>main</code></dd>
+    <dt>git config --list</dt><dd>vypíše, co máte nastavené</dd>
+  </dl>
+
+  <h3>Přihlášení ke GitHubu</h3>
+  <p>Heslem od GitHub účtu se v terminálu přihlásit nedá. Vyberte jednu z cest:</p>
+  <table class="tbl">
+    <tr><th>Cesta</th><th>Jak</th><th>Pro koho</th></tr>
+    <tr><td>Správce přihlášení</td><td>Při prvním <code>git push</code> se otevře okno prohlížeče a přihlásíte se k GitHubu.</td><td>Windows s Gitem z git-scm.com, nejjednodušší</td></tr>
+    <tr><td>GitHub CLI</td><td><code>gh auth login</code> a projdete průvodce</td><td>kdo chce i příkazy <code>gh</code> (pull requesty z terminálu)</td></tr>
+    <tr><td>SSH klíč</td><td><code>ssh-keygen -t ed25519 -C "jana@example.cz"</code>, obsah souboru <code>~/.ssh/id_ed25519.pub</code> vložte na GitHubu do Settings → SSH and GPG keys, ověřte přes <code>ssh -T git@github.com</code></td><td>kdo pracuje často z terminálu</td></tr>
+  </table>
+
+  <h3>Bez terminálu</h3>
+  <p><strong>GitHub Desktop</strong> a <strong>VS Code</strong> (panel Source Control) dělají totéž tlačítky: commit, push, pull, větve. Pod nimi běží stejné příkazy jako v tomto návodu, takže je dobré jim rozumět.</p>
+</section>
+
+<section class="ch" id="repo">
+  <div class="ch-head"><span class="h">c2f8a61</span><h2>První repozitář</h2></div>
+  <p class="lead">Buď z existující složky uděláte repozitář a nahrajete ho, nebo stáhnete hotový z GitHubu.</p>
+
+  <h3>Mám složku a chci ji na GitHub</h3>
+  <ol class="steps">
+    <li>Na GitHubu: <strong>New repository</strong>, napište název a nic nezaškrtávejte.</li>
+    <li>V terminálu ve složce projektu:</li>
+  </ol>
+<pre class="term"><span class="p">$ git init</span>
+<span class="p">$ git add .</span>
+<span class="p">$ git commit -m "První verze"</span>
+<span class="p">$ git remote add origin https://github.com/jana/portfolio.git</span>
+<span class="p">$ git branch -M main</span>
+<span class="p">$ git push -u origin main</span></pre>
+  <p><code>-u</code> si zapamatuje, kam pushovat. Příště stačí jen <code>git push</code>.</p>
+
+  <h3>Projekt už na GitHubu je</h3>
+  <dl class="cmds">
+    <dt>git clone https://github.com/jana/portfolio.git</dt><dd>vytvoří složku <code>portfolio</code> s celou historií a nastaveným <code>origin</code></dd>
+  </dl>
+
+  <h3>Co patří do každého repozitáře</h3>
+  <table class="tbl">
+    <tr><th>Soubor</th><th>K čemu</th></tr>
+    <tr><td><code>README.md</code></td><td>úvodní stránka repa na GitHubu: co projekt dělá a jak ho spustit</td></tr>
+    <tr><td><code>.gitignore</code></td><td>co Git nemá sledovat (hesla, knihovny, systémové soubory), viz kapitola Bezpečnost</td></tr>
+    <tr><td><code>LICENSE</code></td><td>co smí ostatní s vaším kódem dělat; bez licence nesmí nic. Nejčastější je MIT, vybrat pomůže choosealicense.com</td></tr>
+  </table>
+
+  <h3>README v Markdownu</h3>
+  <div class="cols">
+<pre class="term"># Moje portfolio
+
+Osobní web s projekty.
+
+## Spuštění
+Otevřete `index.html`
+v prohlížeči.
+
+- **HTML**, CSS
+- [web](https://jana.github.io)</pre>
+    <div>
+      <p><code>#</code> a <code>##</code> jsou nadpisy, <code>**tučně**</code>, <code>`kód`</code>, <code>-</code> na začátku řádku je odrážka, <code>[text](adresa)</code> odkaz. Prázdný řádek dělá nový odstavec. GitHub z toho vykreslí hotovou stránku.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="den">
+  <div class="ch-head"><span class="h">d90b3e7</span><h2>Každodenní práce</h2></div>
+  <p class="lead">Pět příkazů, se kterými uděláte většinu práce. Změna vždy putuje přes čtyři místa.</p>
+
+  <figure class="dia">
+    <svg viewBox="0 0 880 250" role="img" aria-labelledby="d1t">
+      <title id="d1t">Změna putuje ze složky přes staging a repozitář na GitHub, zpátky přes git pull.</title>
+      <rect class="box" x="0" y="40" width="170" height="96" rx="10"/><text class="t" x="20" y="80">Složka</text><text class="s" x="20" y="106">vaše soubory</text>
+      <rect class="box" x="236" y="40" width="170" height="96" rx="10"/><text class="t" x="256" y="80">Staging</text><text class="s" x="256" y="106">co půjde do commitu</text>
+      <rect class="box" x="472" y="40" width="170" height="96" rx="10"/><text class="t" x="492" y="80">Repozitář</text><text class="s" x="492" y="106">.git, jen u vás</text>
+      <rect class="box" x="708" y="40" width="170" height="96" rx="10"/><text class="t" x="728" y="80">GitHub</text><text class="s" x="728" y="106">origin, vidí ostatní</text>
+      <path class="ar" d="M172 88 H226"/><path class="hd" d="M224 81 L236 88 L224 95 Z"/><text class="c" x="203" y="26" text-anchor="middle">git add</text>
+      <path class="ar" d="M408 88 H462"/><path class="hd" d="M460 81 L472 88 L460 95 Z"/><text class="c" x="439" y="26" text-anchor="middle">git commit</text>
+      <path class="ar" d="M644 88 H698"/><path class="hd" d="M696 81 L708 88 L696 95 Z"/><text class="c" x="675" y="26" text-anchor="middle">git push</text>
+      <path class="ar2" d="M793 138 C793 200 760 212 700 212 H180 C110 212 85 200 85 150"/><path class="hd2" d="M78 152 L85 138 L92 152 Z"/>
+      <text class="c" x="440" y="238" text-anchor="middle" style="fill:var(--muted)">git pull (poprvé git clone)</text>
+    </svg>
+    <figcaption>Dokud nedáte <code>git push</code>, všechno je jen ve vašem počítači. Funguje to i bez internetu.</figcaption>
+  </figure>
+
+  <dl class="cmds">
+    <dt>git status</dt><dd>co se změnilo, co je ve stagingu a na jaké jste větvi</dd>
+    <dt>git add soubor</dt><dd>dá změnu do stagingu; <code>git add .</code> přidá všechny změny ve složce</dd>
+    <dt>git commit -m "zpráva"</dt><dd>uloží snímek celého projektu se zprávou</dd>
+    <dt>git push</dt><dd>pošle nové commity na GitHub</dd>
+    <dt>git pull</dt><dd>stáhne, co mezitím nahráli ostatní, a spojí to s vaší prací</dd>
+  </dl>
+
+  <h3>Jak to vypadá v terminálu</h3>
+<pre class="term"><span class="p">$ git status</span>
+<span class="o">On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)</span>
+<span class="del">	modified:   index.html</span>
+
+<span class="p">$ git add index.html</span>
+<span class="p">$ git commit -m "Přidána fotogalerie"</span>
+<span class="o">[main b08a9f9] Přidána fotogalerie
+ 1 file changed, 2 insertions(+)</span>
+<span class="p">$ git push</span>
+<span class="o">To github.com:jana/portfolio.git
+   0ce9d10..b08a9f9  main -&gt; main</span></pre>
+
+  <h3>Dobrá zpráva commitu</h3>
+  <p>Zprávy jsou veřejné a zůstanou navždy. Napište krátce, co se změnilo, aby to pochopil i někdo, kdo projekt nikdy neviděl.</p>
+  <div class="pair">
+    <div class="hd">Špatně</div><div class="hd">Dobře</div>
+    <div class="bad">Update index.html</div><div class="good">Oprava roku v patičce: 2027 → 2026</div>
+    <div class="bad">fix</div><div class="good">Oprava nefunkčního odkazu na kontakt</div>
+    <div class="bad">asdf</div><div class="good">Přidána fotogalerie</div>
+  </div>
+  <p>Jeden commit má dělat jednu věc. Když opravíte odkaz a zároveň přidáte galerii, udělejte dva commity: <code>git add</code> jen souborů k první změně, commit, pak druhá.</p>
+
+  <h3>Překlep ve zprávě nebo zapomenutý soubor</h3>
+  <dl class="cmds">
+    <dt>git commit --amend -m "nová zpráva"</dt><dd>přepíše zprávu posledního commitu</dd>
+    <dt>git add zapomenuty.css<br>git commit --amend --no-edit</dt><dd>přidá soubor do posledního commitu a zprávu nechá</dd>
+  </dl>
+  <p class="note"><code>--amend</code> vytvoří nový commit místo starého. Používejte ho, jen dokud jste commit nepushnuli. Po pushi už ho mají ostatní a musel by se přepsat i na GitHubu.</p>
+</section>
+
+<section class="ch" id="historie">
+  <div class="ch-head"><span class="h">e45c7a2</span><h2>Historie a návrat zpět</h2></div>
+  <p class="lead">Každý commit zůstává v historii. Podívat se na něj nebo se k němu vrátit jde vždycky.</p>
+
+  <h3>Prohlížení</h3>
+  <dl class="cmds">
+    <dt>git log --oneline</dt><dd>seznam commitů, jeden na řádek (zkrácený hash a zpráva)</dd>
+    <dt>git log --oneline --graph --all</dt><dd>totéž i s větvemi nakreslenými čarami</dd>
+    <dt>git diff</dt><dd>co se změnilo a ještě není ve stagingu</dd>
+    <dt>git diff --staged</dt><dd>co je ve stagingu a půjde do commitu</dd>
+    <dt>git show 729321a</dt><dd>co přesně změnil jeden commit</dd>
+    <dt>git blame index.html</dt><dd>kdo a ve kterém commitu naposledy změnil každý řádek</dd>
+  </dl>
+
+  <h3>Návrat zpět</h3>
+  <table class="tbl">
+    <tr><th>Situace</th><th>Příkaz</th><th>Co se stane</th></tr>
+    <tr><td>Rozdělaná změna v souboru je špatně</td><td><code>git restore index.html</code></td><td>soubor se vrátí do stavu posledního commitu, změna je pryč nadobro</td></tr>
+    <tr><td>Soubor je ve stagingu omylem</td><td><code>git restore --staged index.html</code></td><td>vyndá ho ze stagingu, změna ve složce zůstane</td></tr>
+    <tr><td>Poslední commit (už pushnutý) je chyba</td><td><code>git revert HEAD</code></td><td>nový commit, který změnu vrátí; historie zůstane, bezpečné</td></tr>
+    <tr><td>Chci starou verzi jednoho souboru</td><td><code>git restore --source 729321a index.html</code></td><td>soubor bude jako v tom commitu, pak běžný commit</td></tr>
+    <tr><td>Poslední commit (nepushnutý) zrušit</td><td><code>git reset --soft HEAD~1</code></td><td>commit zmizí, změny zůstanou ve stagingu</td></tr>
+  </table>
+  <p class="note"><code>git reset</code> přepisuje historii. Na větvi, kterou už mají ostatní, používejte <code>git revert</code>.</p>
+<pre class="term"><span class="p">$ git revert HEAD</span>
+<span class="o">[main aa19573] Revert "Menu"</span>
+<span class="p">$ git log --oneline</span>
+<span class="o">aa19573 Revert "Menu"
+322c9a9 Menu
+729321a Sloučení: rok 2026</span></pre>
+
+  <h3>Odložit rozdělanou práci</h3>
+  <p>Potřebujete rychle přepnout větev nebo stáhnout novinky, ale máte rozdělané změny, které ještě nechcete commitovat:</p>
+  <dl class="cmds">
+    <dt>git stash</dt><dd>odloží změny stranou, složka bude čistá</dd>
+    <dt>git stash list</dt><dd>seznam odložených změn</dd>
+    <dt>git stash pop</dt><dd>vrátí poslední odložené změny a smaže je ze seznamu</dd>
+  </dl>
+</section>
+
+<section class="ch" id="vetve">
+  <div class="ch-head"><span class="h">f13d8b4</span><h2>Větve, merge a konflikty</h2></div>
+  <p class="lead">Větev je pojmenovaný ukazatel na commit. Díky větvím můžete zkoušet novou věc, aniž byste rozbili hlavní verzi.</p>
+
+  <figure class="dia">
+    <svg viewBox="0 0 880 200" role="img" aria-labelledby="d2t">
+      <title id="d2t">Větev menu odbočí z main, dostane dva commity, mezitím přibude commit na main, merge commit spojí obě linky.</title>
+      <path d="M40 140 H820" stroke="var(--line)" stroke-width="4" fill="none"/>
+      <path class="ar" d="M200 140 C250 140 250 60 300 60 H520 C570 60 570 140 620 140" style="stroke-width:4"/>
+      <circle cx="80" cy="140" r="13" fill="var(--paper)" stroke="var(--muted)" stroke-width="4"/>
+      <circle cx="200" cy="140" r="13" fill="var(--paper)" stroke="var(--muted)" stroke-width="4"/>
+      <circle cx="340" cy="60" r="13" fill="var(--paper)" stroke="var(--green)" stroke-width="4"/>
+      <circle cx="480" cy="60" r="13" fill="var(--paper)" stroke="var(--green)" stroke-width="4"/>
+      <circle cx="410" cy="140" r="13" fill="var(--paper)" stroke="var(--muted)" stroke-width="4"/>
+      <circle cx="620" cy="140" r="17" fill="var(--paper)" stroke="var(--green)" stroke-width="5"/>
+      <rect x="560" y="166" width="120" height="26" rx="5" fill="var(--soft)" stroke="var(--line)"/><text class="c" x="620" y="184" text-anchor="middle" style="fill:var(--ink)">main</text>
+      <rect x="430" y="12" width="100" height="26" rx="5" fill="var(--soft)" stroke="var(--line)"/><text class="c" x="480" y="30" text-anchor="middle">menu</text>
+      <text class="s" x="410" y="178" text-anchor="middle">oprava na main</text>
+      <text class="s" x="620" y="110" text-anchor="middle">merge commit</text>
+      <text class="s" x="200" y="178" text-anchor="middle">odbočení</text>
+    </svg>
+    <figcaption>Při commitu se posune jen větev, na které právě jste (HEAD). Merge commit má dva rodiče.</figcaption>
+  </figure>
+
+  <dl class="cmds">
+    <dt>git branch</dt><dd>seznam větví, hvězdička ukazuje, kde jste</dd>
+    <dt>git switch -c menu</dt><dd>vytvoří větev <code>menu</code> a přepne na ni</dd>
+    <dt>git switch main</dt><dd>přepne zpátky; soubory ve složce se změní podle větve</dd>
+    <dt>git merge menu</dt><dd>spojí <code>menu</code> do větve, na které jste</dd>
+    <dt>git branch -d menu</dt><dd>smaže větev, která už je spojená</dd>
+    <dt>git push -u origin menu</dt><dd>nahraje novou větev na GitHub</dd>
+  </dl>
+  <p>Merge se dělá z cílové větve: nejdřív <code>git switch main</code>, pak <code>git merge menu</code>. Když se <code>main</code> mezitím nezměnil, Git jen posune ukazatel. Tomu se říká fast-forward:</p>
+<pre class="term"><span class="p">$ git merge menu</span>
+<span class="o">Updating 729321a..322c9a9
+Fast-forward
+ index.html | 1 +
+ 1 file changed, 1 insertion(+)</span></pre>
+
+  <h3>Konflikt</h3>
+  <p>Git porovná obě větve s místem, kde se rozdělily. Změny na různých místech spojí sám. Konflikt nahlásí, jen když obě větve změnily stejné místo, každá jinak:</p>
+<pre class="term"><span class="p">$ git pull</span>
+<span class="o">Auto-merging index.html</span>
+<span class="del">CONFLICT (content): Merge conflict in index.html</span>
+<span class="o">Automatic merge failed; fix conflicts and then commit the result.</span>
+<span class="p">$ cat index.html</span>
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+&lt;footer&gt;© 2027&lt;/footer&gt;
+=======
+&lt;footer&gt;© 2026&lt;/footer&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; f86fb79</pre>
+  <ol class="steps">
+    <li>Otevřete soubor. Nad <code>=======</code> je vaše verze, pod ní ta druhá.</li>
+    <li>Nechte správný obsah a smažte všechny tři řádky se značkami.</li>
+    <li><code>git add index.html</code> a <code>git commit</code>. Hotovo.</li>
+  </ol>
+  <p>Chcete raději začít znovu? <code>git merge --abort</code> vrátí stav před spojováním.</p>
+
+  <h3>Rebase místo merge</h3>
+  <p><code>git rebase main</code> (na své větvi) přesune vaše commity tak, jako by vznikly až po nejnovějším <code>main</code>. Historie je rovná, bez merge commitů. Rebase ale vytváří nové commity, takže ho dělejte jen na větvích, které ještě nikdo jiný nemá. Při konfliktu ho vyřešte stejně jako výše, dejte <code>git add</code> a pokračujte <code>git rebase --continue</code>.</p>
+</section>
+
+<section class="ch" id="spoluprace">
+  <div class="ch-head"><span class="h">0a6e2c9</span><h2>Spolupráce na GitHubu</h2></div>
+  <p class="lead">Do cizího projektu nikdo nepíše napřímo. Změnu navrhnete a autor rozhodne.</p>
+
+  <figure class="dia">
+    <svg viewBox="0 0 880 260" role="img" aria-labelledby="d3t">
+      <title id="d3t">Fork zkopíruje cizí repo na váš účet, clone ho stáhne k vám, push pošle změny do forku, pull request je navrhne autorovi.</title>
+      <path class="ar" d="M440 48 V30 H125 V38"/><path class="hd" d="M118 34 L125 46 L132 34 Z"/>
+      <text class="c" x="282" y="16" text-anchor="middle">pull request</text>
+      <rect class="box" x="0" y="50" width="250" height="80" rx="10"/><text class="t" x="20" y="86">autor/projekt</text><text class="s" x="20" y="110">původní repo</text>
+      <rect class="box" x="315" y="50" width="250" height="80" rx="10"/><text class="t" x="335" y="86">vy/projekt</text><text class="s" x="335" y="110">váš fork na GitHubu</text>
+      <rect class="box" x="315" y="172" width="250" height="80" rx="10"/><text class="t" x="335" y="208">Váš počítač</text><text class="s" x="335" y="232">větev oprava-odkazu</text>
+      <path class="ar" d="M252 90 H303"/><path class="hd" d="M301 83 L313 90 L301 97 Z"/><text class="c" x="282" y="78" text-anchor="middle">fork</text>
+      <path class="ar" d="M410 132 V160"/><path class="hd" d="M403 158 L410 170 L417 158 Z"/><text class="c" x="398" y="156" text-anchor="end">clone</text>
+      <path class="ar" d="M470 170 V144"/><path class="hd" d="M463 146 L470 134 L477 146 Z"/><text class="c" x="482" y="156">push</text>
+    </svg>
+    <figcaption>Ve vlastním repozitáři nebo v týmu se fork vynechává: stačí větev a pull request ve stejném repu.</figcaption>
+  </figure>
+
+  <table class="tbl">
+    <tr><th>Pojem</th><th>Co to je</th></tr>
+    <tr><td>Fork</td><td>vaše kopie cizího repozitáře; můžete v ní měnit cokoliv</td></tr>
+    <tr><td>Pull request (PR)</td><td>návrh „spojte moji větev do <code>main</code>“; má popis, diskuzi a kontroly</td></tr>
+    <tr><td>Review</td><td>někdo projde změny řádek po řádku, schválí je nebo požádá o úpravu</td></tr>
+    <tr><td>Issue</td><td>hlášení chyby nebo nápadu; <code>Fixes #12</code> v popisu PR ho po spojení uzavře</td></tr>
+    <tr><td>Hvězdička</td><td>záložka a ocenění projektu</td></tr>
+    <tr><td>Collaborator</td><td>člověk s právem pushovat přímo do vašeho repa (Settings → Collaborators)</td></tr>
+  </table>
+
+  <h3>Pull request krok za krokem</h3>
+  <ol class="steps">
+    <li><code>git switch -c oprava-odkazu</code>, opravíte, commit.</li>
+    <li><code>git push -u origin oprava-odkazu</code></li>
+    <li>Na GitHubu se objeví tlačítko <strong>Compare &amp; pull request</strong>. Napište, co a proč měníte.</li>
+    <li>Proběhnou automatické kontroly a review. Na připomínky odpovíte dalšími commity do stejné větve, PR se sám aktualizuje.</li>
+    <li>Po schválení <strong>Merge pull request</strong> a větev smažete.</li>
+  </ol>
+
+  <h3>Chráněná hlavní větev</h3>
+  <p>V Settings → Rules (nebo Branches) můžete pro <code>main</code> nastavit, že se do ní nedá pushovat napřímo a změna musí projít pull requestem se schválením nebo zelenými kontrolami. Ve veřejných repozitářích to jde i na účtu zdarma.</p>
+</section>
+
+<section class="ch" id="pages">
+  <div class="ch-head"><span class="h">1b5f9d3</span><h2>Vlastní web na GitHub Pages</h2></div>
+  <p class="lead">GitHub zveřejní soubory z repozitáře jako web, zdarma a s HTTPS.</p>
+
+  <ol class="steps">
+    <li>Repozitář s <code>index.html</code>. Na účtu zdarma musí být veřejný.</li>
+    <li><strong>Settings → Pages → Deploy from a branch → main → Save.</strong></li>
+    <li>Za minutu je web na <code>ucet.github.io/nazev-repa</code>. Repo pojmenované <code>ucet.github.io</code> běží přímo na <code>ucet.github.io</code>.</li>
+  </ol>
+
+  <figure class="dia">
+    <svg viewBox="0 0 880 130" role="img" aria-labelledby="d4t">
+      <title id="d4t">git push na main spustí sestavení a nasazení v GitHub Actions, potom je web živě.</title>
+      <rect class="box" x="0" y="20" width="230" height="90" rx="10"/><text class="t" x="20" y="58">git push</text><text class="s" x="20" y="84">na větev main</text>
+      <rect class="box" x="325" y="20" width="230" height="90" rx="10"/><text class="t" x="345" y="58">GitHub Actions</text><text class="s" x="345" y="84">sestaví a nasadí web</text>
+      <rect class="box" x="650" y="20" width="230" height="90" rx="10"/><text class="t" x="670" y="58">Web je živě</text><text class="s" x="670" y="84">ucet.github.io/repo</text>
+      <path class="ar" d="M232 65 H313"/><path class="hd" d="M311 58 L323 65 L311 72 Z"/>
+      <path class="ar" d="M557 65 H638"/><path class="hd" d="M636 58 L648 65 L636 72 Z"/>
+    </svg>
+    <figcaption>Každý další push do <code>main</code> web sám aktualizuje. Průběh vidíte v záložce Actions.</figcaption>
+  </figure>
+
+  <table class="tbl">
+    <tr><th>Umí</th><th>Neumí</th></tr>
+    <tr><td>HTML, CSS, JavaScript (statické soubory)</td><td>PHP, Python nebo Node.js na serveru</td></tr>
+    <tr><td>portfolio, web akce, dokumentace, prezentace</td><td>vlastní databázi a přihlašování na serveru</td></tr>
+    <tr><td>vlastní doménu a HTTPS zdarma</td><td>e-shop a komerční hosting (zakázáno podmínkami)</td></tr>
+  </table>
+  <p>Limity: web nejvýš 1 GB, přenos 100 GB za měsíc. Databázi nebo přihlašování může stránka volat z cizí služby, například Supabase nebo Firebase.</p>
+
+  <h3>Vlastní doména</h3>
+  <ol class="steps">
+    <li>Settings → Pages → Custom domain: napište doménu, třeba <code>www.mujweb.cz</code>.</li>
+    <li>U správce domény nastavte DNS záznam CNAME na <code>ucet.github.io</code>.</li>
+    <li>Po ověření zaškrtněte <strong>Enforce HTTPS</strong>.</li>
+  </ol>
+  <p>Při nasazení z větve GitHub soubory projde nástrojem Jekyll. Když vám zmizí složky začínající podtržítkem, přidejte do repa prázdný soubor <code>.nojekyll</code>.</p>
+</section>
+
+<section class="ch" id="actions">
+  <div class="ch-head"><span class="h">2c8a4e6</span><h2>Automatizace, Codespaces a vydání</h2></div>
+  <p class="lead">GitHub umí po každém pushi sám spustit úlohu a dát vám celé vývojové prostředí v prohlížeči.</p>
+
+  <h3>GitHub Actions</h3>
+  <p>Workflow je soubor YAML ve složce <code>.github/workflows</code>. Říká, kdy se spustí a co udělá. Běží na počítači GitHubu (runner). Tenhle po každém pushi ověří, že v HTML nejsou chyby:</p>
+<pre class="term"><span class="o"># .github/workflows/kontrola.yml</span>
+name: Kontrola webu
+on: [push, pull_request]
+jobs:
+  html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes html-validate index.html</pre>
+  <p>Výsledek uvidíte v záložce <strong>Actions</strong> a u commitu jako zelenou fajfku nebo červený křížek, u pull requestu jako kontrolu. Ve veřejných repozitářích jsou běžné runnery zdarma, v soukromých platí měsíční limit minut podle tarifu.</p>
+
+  <h3>Codespaces</h3>
+  <p>Na stránce repa <strong>Code → Codespaces → Create codespace</strong> otevře VS Code v prohlížeči i s terminálem a Gitem. Hodí se na školním počítači, kde nic nenainstalujete. Osobní účet má každý měsíc zdarma 120 core hours (60 hodin na 2jádrovém stroji) a 15 GB úložiště. Nepoužívané codespaces mažte, jinak ukrajují z úložiště.</p>
+
+  <h3>Tagy a vydání</h3>
+  <dl class="cmds">
+    <dt>git tag -a v1.0 -m "První verze webu"</dt><dd>označí aktuální commit jako verzi 1.0</dd>
+    <dt>git push origin v1.0</dt><dd>nahraje tag na GitHub (běžný push tagy neposílá)</dd>
+    <dt>git tag</dt><dd>seznam tagů</dd>
+  </dl>
+  <p>Z tagu na GitHubu uděláte <strong>Release</strong> (vpravo Releases → Draft a new release): popis změn a soubory ke stažení.</p>
+</section>
+
+<section class="ch" id="bezpecnost">
+  <div class="ch-head"><span class="h">3d1b7f0</span><h2>Bezpečnost</h2></div>
+  <p class="lead">Veřejný repozitář vidí celý svět, včetně celé historie. Hesla do něj nepatří nikdy.</p>
+
+  <h3>.gitignore</h3>
+  <div class="cols">
+<pre class="term"><span class="o"># .gitignore</span>
+.env
+node_modules/
+Thumbs.db
+.DS_Store
+*.log</pre>
+    <div>
+      <p>Co je v souboru <code>.gitignore</code>, Git přehlíží: neukáže to v <code>git status</code> a nepřidá to ani přes <code>git add .</code>.</p>
+      <p>Platí jen pro soubory, které Git ještě nesleduje. Už sledovaný soubor vyřadíte přes <code>git rm --cached soubor</code> a commit.</p>
+    </div>
+  </div>
+
+  <h3>Když heslo uteče</h3>
+  <p>Smazat ho dalším commitem nestačí, ve starších commitech zůstane a kdokoliv si ho najde. Heslo nebo klíč okamžitě <strong>zneplatněte a vygenerujte nový</strong>. Teprve pak řešte historii.</p>
+  <p>U veřejných repozitářů je ve výchozím stavu zapnutá ochrana push protection: když se pokusíte pushnout rozpoznaný tajný klíč (třeba token ke cloudové službě), GitHub push zablokuje a řekne proč.</p>
+
+  <h3>Účet</h3>
+  <table class="tbl">
+    <tr><th>Co</th><th>Proč</th></tr>
+    <tr><td>Dvoufázové ověření (2FA)</td><td>od roku 2023 ho GitHub postupně vyžaduje po všech, kdo přispívají kódem. Nejlépe aplikace s kódy (TOTP) nebo passkey. Záložní kódy (recovery codes) si uložte.</td></tr>
+    <tr><td>Dependabot alerts</td><td>zdarma upozorní, když knihovna ve vašem projektu má známou zranitelnost, a umí sám navrhnout opravu pull requestem</td></tr>
+    <tr><td>Soukromé repo</td><td>na kód, který nemá vidět nikdo jiný; Pages ze soukromého repa ale na účtu zdarma nejdou</td></tr>
+  </table>
+</section>
+
+<section class="ch" id="zadrhele">
+  <div class="ch-head"><span class="h">4e9c2a8</span><h2>Když něco nejde</h2></div>
+  <p class="lead">Hlášky Gitu jsou anglicky, ale většinou přesně říkají, co dělat.</p>
+
+  <table class="tbl">
+    <tr><th>Git napíše</th><th>Co to znamená</th><th>Co udělat</th></tr>
+    <tr><td class="err">! [rejected] main -&gt; main (fetch first)</td><td>na GitHubu je něco, co nemáte (třeba od spolužáka)</td><td><code>git pull</code>, pak znovu <code>git push</code></td></tr>
+    <tr><td class="err">CONFLICT (content): Merge conflict in index.html</td><td>dvě změny stejného místa</td><td>vyřešte značky v souboru, <code>git add</code>, <code>git commit</code></td></tr>
+    <tr><td class="err">no changes added to commit</td><td>zapomněli jste staging</td><td><code>git add .</code>, pak commit</td></tr>
+    <tr><td class="err">nothing to commit, working tree clean</td><td>není co ukládat</td><td>nic, je to v pořádku</td></tr>
+    <tr><td class="err">Please tell me who you are.</td><td>Git nezná vaše jméno</td><td><code>git config --global user.name</code> a <code>user.email</code></td></tr>
+    <tr><td class="err">fatal: not a git repository</td><td>jste ve špatné složce</td><td><code>cd</code> do složky projektu, nebo <code>git init</code></td></tr>
+    <tr><td class="err">Your branch and 'origin/main' have diverged</td><td>nové commity jsou u vás i na GitHubu</td><td><code>git pull</code>, případně vyřešit konflikt, <code>git push</code></td></tr>
+    <tr><td class="err">Authentication failed / Permission denied (publickey)</td><td>nejste přihlášení nebo chybí SSH klíč</td><td>kapitola Instalace: přihlášení</td></tr>
+    <tr><td class="err">HEAD detached at 729321a</td><td>nejste na žádné větvi (díváte se na starý commit)</td><td><code>git switch main</code></td></tr>
+  </table>
+
+  <h3>Záchranné příkazy</h3>
+  <dl class="cmds">
+    <dt>git status</dt><dd>vždy první krok: řekne, kde jste a co dělat dál</dd>
+    <dt>git merge --abort</dt><dd>zruší rozpracované spojování</dd>
+    <dt>git reflog</dt><dd>deník všeho, kde HEAD byl; najdete v něm i „ztracené“ commity a vrátíte se přes <code>git switch -c zachrana &lt;hash&gt;</code></dd>
+  </dl>
+</section>
+
+<section class="ch" id="tahak">
+  <div class="ch-head"><span class="h">5f2d6b1</span><h2>Tahák a slovníček</h2></div>
+  <p class="lead">Všechno důležité na jednom místě.</p>
+  <div class="cols">
+    <dl class="cmds short">
+      <dt>git clone &lt;adresa&gt;</dt><dd>stáhne projekt</dd>
+      <dt>git status</dt><dd>co se změnilo</dd>
+      <dt>git add .</dt><dd>do stagingu</dd>
+      <dt>git commit -m "…"</dt><dd>uložit snímek</dd>
+      <dt>git push</dt><dd>na GitHub</dd>
+      <dt>git pull</dt><dd>z GitHubu</dd>
+      <dt>git log --oneline</dt><dd>historie</dd>
+      <dt>git diff</dt><dd>rozdíly</dd>
+    </dl>
+    <dl class="cmds short">
+      <dt>git switch -c menu</dt><dd>nová větev</dd>
+      <dt>git switch main</dt><dd>přepnout</dd>
+      <dt>git merge menu</dt><dd>spojit větev</dd>
+      <dt>git restore soubor</dt><dd>zahodit změnu</dd>
+      <dt>git revert HEAD</dt><dd>vrátit commit</dd>
+      <dt>git stash / pop</dt><dd>odložit / vrátit</dd>
+      <dt>git tag -a v1.0</dt><dd>označit verzi</dd>
+      <dt>git reflog</dt><dd>záchrana</dd>
+    </dl>
+  </div>
+
+  <h3>Slovníček</h3>
+  <table class="tbl">
+    <tr><th>Pojem</th><th>Jednou větou</th></tr>
+    <tr><td>repozitář</td><td>složka projektu i s celou historií (skrytá <code>.git</code>)</td></tr>
+    <tr><td>commit</td><td>uložený snímek celého projektu s autorem, časem a zprávou</td></tr>
+    <tr><td>hash</td><td>otisk commitu, například <code>729321a</code>; změna čehokoliv dá jiný hash</td></tr>
+    <tr><td>staging</td><td>výběr změn, které půjdou do příštího commitu</td></tr>
+    <tr><td>větev (branch)</td><td>pojmenovaný ukazatel na commit, posouvá se s novými commity</td></tr>
+    <tr><td>HEAD</td><td>„tady jste“: větev nebo commit, na kterém pracujete</td></tr>
+    <tr><td>merge / rebase</td><td>dva způsoby, jak spojit práci z různých větví</td></tr>
+    <tr><td>origin</td><td>jméno vzdáleného repa na GitHubu</td></tr>
+    <tr><td>fork / pull request</td><td>kopie cizího repa / návrh na spojení změn</td></tr>
+    <tr><td>Actions / Pages</td><td>automatické úlohy po pushi / web z repozitáře</td></tr>
+  </table>
+  <p>Pro studenty: <a href="https://education.github.com">education.github.com</a> (Student Developer Pack, po ověření GitHub Pro a Copilot). Oficiální dokumentace: <a href="https://docs.github.com">docs.github.com</a> a kniha <a href="https://git-scm.com/book/cs/v2">Pro Git</a>, zdarma i česky.</p>
+</section>
+
+</main>
+
+<footer>Návod k prezentaci <a href="./">Git a GitHub</a>, seminář programování, prosinec 2026.</footer>
+
+<script>
+(function () {
+  var b = document.getElementById('theme'), root = document.documentElement;
+  function label() { var dark = root.dataset.theme === 'dark'; b.textContent = dark ? 'Světlý režim' : 'Tmavý režim'; }
+  b.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('navod-theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+</body>
+</html>
