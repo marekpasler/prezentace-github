@@ -140,7 +140,8 @@ body.hide-cursor { cursor: none; }
 /* cold open: git push → commit travels → live site */
 [data-id="cold"], [data-id="story"] { background: var(--bg); }
 .co-cmd { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font: 600 180px/1.1 var(--mono); white-space: nowrap; }
-.co-cmd .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em; }
+/* the mask reaches below the baseline so descenders (g, p) are not cut */
+.co-cmd .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .25em; margin-bottom: -.25em; }
 .co-cmd .w { display: inline-block; }
 .co-caret { display: inline-block; width: .55em; height: .9em; background: var(--mint); vertical-align: -.08em; margin-left: .08em; }
 .co-path, .co-path svg { position: absolute; inset: 0; }

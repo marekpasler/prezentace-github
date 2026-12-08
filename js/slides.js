@@ -53,7 +53,7 @@ window.SLIDES = {
     const nodes = $$(el, '.co-node'), dot = $(el, '.co-dot'), mint = { backgroundColor: '#5effc4', borderColor: '#5effc4', duration: M };
     tl.step();
     // the command rises out of its mask, holds, then collapses into the commit dot
-    tl.fromTo($$(el, '.co-cmd .w'), { yPercent: 110 }, { yPercent: 0, duration: M, stagger: .08 }, .3);
+    tl.fromTo($$(el, '.co-cmd .w'), { yPercent: 130 }, { yPercent: 0, duration: M, stagger: .08 }, .3);
     tl.fromTo(caret, { opacity: 0 }, { opacity: 1, duration: .01 }, .9);
     tl.to(caret, { opacity: 0, duration: .01 }, 2.4);
     tl.to(cmd, { scale: .05, x: 360 - 960, y: 492 - 530, opacity: 0, duration: M, ease: OUT }, 2.4);
