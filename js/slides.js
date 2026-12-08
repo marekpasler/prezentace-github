@@ -46,8 +46,38 @@ const film = (el, seconds) => {
 };
 
 window.SLIDES = {
-  /* 1 — HyperFrames film: git push becomes a commit, travels computer → GitHub → web, opens the live site */
-  cold(el) { return film(el, 10); },
+  /* 1 — cold open: git push becomes a commit, travels computer → GitHub → web, opens the live site.
+     s0 = empty frame, one click plays the whole 8 s sequence in real time. */
+  cold(el) {
+    const tl = T(), cmd = $(el, '.co-cmd'), caret = $(el, '.co-caret'), path = $(el, '.co-path'), win = $(el, '.co-win');
+    const nodes = $$(el, '.co-node'), dot = $(el, '.co-dot'), mint = { backgroundColor: '#5effc4', borderColor: '#5effc4', duration: M };
+    tl.step();
+    // the command rises out of its mask, holds, then collapses into the commit dot
+    tl.fromTo($$(el, '.co-cmd .w'), { yPercent: 110 }, { yPercent: 0, duration: M, stagger: .08 }, .3);
+    tl.fromTo(caret, { opacity: 0 }, { opacity: 1, duration: .01 }, .9);
+    tl.to(caret, { opacity: 0, duration: .01 }, 2.4);
+    tl.to(cmd, { scale: .05, x: 360 - 960, y: 492 - 530, opacity: 0, duration: M, ease: OUT }, 2.4);
+    // the path; the dot travels node to node and lights each one
+    tl.set(path, { autoAlpha: 1 }, 2.6);
+    tl.fromTo($(el, '.co-base'), { drawSVG: 0 }, { drawSVG: '100%', duration: M, ease: MOVE }, 2.8);
+    tl.fromTo(nodes, { y: RISE, opacity: 0 }, { y: 0, opacity: 1, duration: M, stagger: .08 }, 2.9);
+    tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: M }, 2.9);
+    tl.to($(nodes[0], '.d'), mint, 3.0);
+    tl.to(dot, { x: 600, duration: L, ease: MOVE }, 3.6);
+    tl.fromTo($(el, '.co-lit1'), { drawSVG: 0 }, { drawSVG: '100%', duration: L, ease: MOVE }, 3.6);
+    tl.to($(nodes[1], '.d'), mint, 4.6);
+    tl.to(dot, { x: 1200, duration: L, ease: MOVE }, 4.8);
+    tl.fromTo($(el, '.co-lit2'), { drawSVG: 0 }, { drawSVG: '100%', duration: L, ease: MOVE }, 4.8);
+    tl.to($(nodes[2], '.d'), mint, 5.8);
+    // the web node opens into the live site
+    tl.to(path, { autoAlpha: 0, duration: M, ease: OUT }, 6.3);
+    tl.set(win, { autoAlpha: 1 }, 6.6);
+    tl.fromTo(win, { x: 1560 - 960, y: 492 - 540, scale: .03 }, { x: 0, y: 0, scale: 1, duration: L, ease: MOVE }, 6.6);
+    tl.fromTo($(el, '.co-site'), { opacity: 0 }, { opacity: 1, duration: M }, 6.9);
+    tl.fromTo($(el, '.co-url'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: M }, 7.5);
+    tl.step();
+    return { tl };
+  },
 
   /* 2 — question to the room, then the folder everyone has */
   zips(el) {
@@ -60,8 +90,47 @@ window.SLIDES = {
     return { tl };
   },
 
-  /* 3 — Remotion film: 2005 → 2025 (click to play, like the cold open) */
-  story(el) { return film(el, 28); },
+  /* 3 — příběh GitHubu: one milestone per click. Only the year digits that change roll,
+     the old title leaves up, the new one rises, the progress line fills to the next stop. */
+  story(el) {
+    const CH = [
+      { year: '2005', title: 'Git', line: 'Linus Torvalds, pro jádro Linuxu', src: 'git-scm.com' },
+      { year: '2008', title: 'GitHub', line: 'veřejný start, Git v cloudu', src: 'github.blog' },
+      { year: '2018', title: 'Microsoft', line: 'kupuje GitHub za 7,5 mld. $ v akciích', src: 'blogs.microsoft.com' },
+      { year: '2019', title: 'Actions', line: 'build a nasazení po každém pushi', src: 'github.blog, changelog' },
+      { year: '2021', title: 'Copilot', line: 'AI doplňuje kód, technický preview', src: 'github.blog' },
+      { year: '2025', title: '180+ milionů', line: 'vývojářů na GitHubu', src: 'GitHub Octoverse 2025' },
+    ];
+    const tl = T(), CELL = 300, last = CH.length - 1, on = { backgroundColor: '#5effc4', borderColor: '#5effc4', duration: Q };
+    // each digit position is a column of the values it takes (repeats collapsed), so only changed digits move
+    const cols = [0, 1, 2, 3].map(p => {
+      const vals = [], at = [];
+      CH.forEach(c => { if (vals[vals.length - 1] !== c.year[p]) vals.push(c.year[p]); at.push(vals.length - 1); });
+      return { vals, at };
+    });
+    const year = $(el, '.st-year');
+    year.innerHTML = cols.map(c => `<span class="m"><span class="col">${c.vals.map(v => `<span>${v}</span>`).join('')}</span></span>`).join('');
+    const colEls = $$(year, '.col');
+    $(el, '.st-blocks').innerHTML = CH.map(c => `<div class="st-block"><b>${esc(c.title)}</b><p>${esc(c.line)}</p><small>Zdroj: ${esc(c.src)}</small></div>`).join('');
+    const blocks = $$(el, '.st-block'), bar = $(el, '.st-bar'), fill = $(el, '.st-fill');
+    const stops = CH.map((_, i) => { const d = document.createElement('div'); d.className = 'st-stop'; d.style.left = `${i / last * 100}%`; bar.append(d); return d; });
+    // first milestone settles on entry
+    tl.from(colEls, { y: CELL * 1.1, duration: M, stagger: STEP }, 0);
+    tl.from(bar, { autoAlpha: 0, duration: M }, 0);
+    tl.to(stops[0], on, 0);
+    tl.fromTo(blocks[0], { y: RISE, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: M }, .2);
+    tl.step();
+    for (let k = 1; k <= last; k++) {
+      const at = tl.duration();
+      colEls.forEach((c, p) => { if (cols[p].at[k] !== cols[p].at[k - 1]) tl.to(c, { y: -cols[p].at[k] * CELL, duration: L, ease: MOVE }, at); });
+      tl.to(blocks[k - 1], { y: -RISE, autoAlpha: 0, duration: M, ease: OUT }, at);
+      tl.fromTo(blocks[k], { y: RISE, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: M }, at + M);
+      tl.to(fill, { width: `${k / last * 100}%`, duration: L, ease: MOVE }, at);
+      tl.to(stops[k], on, at + L - Q);
+      tl.step();
+    }
+    return { tl };
+  },
 
   /* 4 — Git = camera, GitHub = album: one snapshot travels */
   gitvs(el) {
@@ -426,7 +495,7 @@ window.SLIDES = {
       <div style="width:56px;border-right:4px dashed var(--muted)"></div>
       <div style="padding:52px 36px;display:flex;flex-direction:column;justify-content:space-between"><div class="h2" style="font-size:56px">${a}</div><div class="small" style="font-size:40px">${b}</div></div></div>`).join('');
     const browser = document.getElementById('browser'), chrome = document.getElementById('chrome'), vp = document.getElementById('viewport'), out = document.getElementById('outside');
-    out.innerHTML = `<div style="position:absolute;left:1240px;top:200px;width:640px">
+    out.innerHTML = `<div style="position:absolute;left:1240px;top:200px;width:580px">
       <div style="background:#fff;border-radius:20px;padding:24px;width:460px;height:460px">${window.QR_SVG ? window.QR_SVG.replace(/width="424" height="424"/, 'width="412" height="412"') : ''}</div>
       <p class="h2" style="margin-top:36px;font-size:60px">Celý návod najdete tady.</p>
       <p class="mono muted" style="font-size:32px;margin-top:14px;line-height:1.35">marekpasler.github.io/<br>prezentace-github/navod.html</p></div>`;

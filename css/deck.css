@@ -136,6 +136,39 @@ body.hide-cursor { cursor: none; }
   background-size: 48px 48px;
 }
 .film { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--bg); }
+
+/* cold open: git push → commit travels → live site */
+[data-id="cold"], [data-id="story"] { background: var(--bg); }
+.co-cmd { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font: 600 180px/1.1 var(--mono); white-space: nowrap; }
+.co-cmd .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em; }
+.co-cmd .w { display: inline-block; }
+.co-caret { display: inline-block; width: .55em; height: .9em; background: var(--mint); vertical-align: -.08em; margin-left: .08em; }
+.co-path, .co-path svg { position: absolute; inset: 0; }
+.co-path, .co-win { visibility: hidden; }
+.co-node { position: absolute; top: 470px; width: 480px; margin-left: -240px; white-space: nowrap; text-align: center; }
+.co-node .d { width: 44px; height: 44px; border-radius: 50%; border: 6px solid var(--line); background: var(--bg); margin: 0 auto 30px; }
+.co-node b { display: block; font: 700 64px/1.1 var(--sans); }
+.co-node span { display: block; margin-top: 10px; font: 400 48px var(--mono); color: var(--muted); }
+.co-dot { position: absolute; left: 344px; top: 476px; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); }
+/* window sized to the screenshot's own 1200 × 630 ratio, so nothing is cut */
+.co-win { position: absolute; left: 200px; top: 96px; width: 1520px; height: 888px; border: 3px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface); }
+.co-bar { height: 87px; display: flex; align-items: center; gap: 14px; padding: 0 28px; border-bottom: 3px solid var(--line); font: 400 48px var(--mono); color: var(--ink); }
+.co-bar i { width: 18px; height: 18px; border-radius: 50%; background: var(--line); }
+.co-url { margin-left: 18px; }
+.co-site { display: block; width: 1514px; height: 795px; object-fit: cover; background: #000; }
+
+/* příběh GitHubu: one milestone per click */
+.st-year { position: absolute; left: 160px; top: 200px; font: 600 300px/1 var(--mono); letter-spacing: -.04em; color: var(--mint); white-space: nowrap; }
+.st-year .m { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; }
+.st-year .col { display: block; }
+.st-year .col span { display: block; height: 1em; }
+.st-block { position: absolute; left: 170px; top: 560px; visibility: hidden; }
+.st-block b { display: block; font-weight: 700; font-size: 140px; line-height: 1; letter-spacing: -.03em; }
+.st-block p { font-size: 56px; color: var(--muted); margin-top: 34px; }
+.st-block small { display: block; font-size: 36px; color: var(--muted); margin-top: 22px; }
+.st-bar { position: absolute; left: 160px; right: 160px; top: 940px; height: 6px; background: var(--line); }
+.st-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--mint); }
+.st-stop { position: absolute; top: -9px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 5px solid var(--line); background: var(--bg); }
 .t-mask .tw { display: inline-block; }
 .t-mask .tl { overflow: hidden; padding: .14em 0 .1em; margin: -.14em 0 -.1em; }
 

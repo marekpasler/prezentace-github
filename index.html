@@ -6,7 +6,6 @@
 <title>GitHub &amp; GitHub Pages</title>
 <meta name="description" content="Prezentace o GitHubu a GitHub Pages. Sama běží na GitHub Pages.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%230d1117' stroke='%235effc4' stroke-width='5'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/coldopen.mp4" as="video" type="video/mp4">
 <!-- ?v= is replaced with the commit hash on deploy, so a cached old CSS/JS never mixes with new HTML -->
 <link rel="stylesheet" href="css/deck.css?v=__V__">
 </head>
@@ -39,9 +38,24 @@
 
       <!-- ============ AKT 1: problém ============ -->
 
-      <!-- 1 · cold open (HyperFrames film) -->
+      <!-- 1 · cold open: git push → commit travels → the live site -->
       <section class="slide" data-id="cold" data-norail aria-label="Úvod">
-        <video class="film" src="assets/coldopen.mp4" muted playsinline preload="auto"></video>
+        <div class="co-cmd"><span class="m"><span class="w mint">$</span></span> <span class="m"><span class="w">git</span></span> <span class="m"><span class="w">push</span></span><span class="co-caret"></span></div>
+        <div class="co-path">
+          <svg viewBox="0 0 1920 1080">
+            <path class="co-base" d="M360 492 H1560" stroke="#3d444d" stroke-width="6" fill="none"/>
+            <path class="co-lit1" d="M360 492 H960" stroke="#5effc4" stroke-width="6" fill="none"/>
+            <path class="co-lit2" d="M960 492 H1560" stroke="#5effc4" stroke-width="6" fill="none"/>
+          </svg>
+          <div class="co-node" style="left:360px"><div class="d"></div><b>můj počítač</b><span>git push</span></div>
+          <div class="co-node" style="left:960px"><div class="d"></div><b>GitHub</b><span>main → 4060246</span></div>
+          <div class="co-node" style="left:1560px"><div class="d"></div><b>web</b><span>8a8.gkolin.cz</span></div>
+          <div class="co-dot"></div>
+        </div>
+        <div class="co-win">
+          <div class="co-bar"><i></i><i></i><i></i><span class="co-url">https://8a8.gkolin.cz</span></div>
+          <img class="co-site" src="assets/ples-web.jpg" alt="Web maturitního plesu 8.A8">
+        </div>
       </section>
 
       <!-- 2 · final_final.zip -->
@@ -56,9 +70,11 @@
       </section>
 
 
-      <!-- 3 · příběh GitHubu (Remotion film) -->
+      <!-- 3 · příběh GitHubu: one milestone per click -->
       <section class="slide" data-id="story" data-norail aria-label="Příběh GitHubu">
-        <video class="film" src="assets/historie.mp4" muted playsinline preload="auto"></video>
+        <div class="st-year"></div>
+        <div class="st-blocks"></div>
+        <div class="st-bar"><div class="st-fill"></div></div>
       </section>
 
       <!-- ============ AKT 2: Git a GitHub ============ -->
